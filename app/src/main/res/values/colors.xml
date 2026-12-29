@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sample_primary">#0284C7</color>
+    <color name="sample_primary_dark">#0369A1</color>
+    <color name="sample_bg">#F8FAFC</color>
+    <color name="sample_card">#FFFFFF</color>
+    <color name="sample_text">#0F172A</color>
+    <color name="sample_muted">#64748B</color>
+    <color name="sample_log_bg">#0F172A</color>
+    <color name="sample_log_text">#38BDF8</color>
+</resources>

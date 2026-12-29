@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="oma_ad_badge_bg">#00A3E0</color>
+    <color name="oma_ad_badge_text">#FFFFFF</color>
+    <color name="oma_card_bg">#FFFFFF</color>
+    <color name="oma_card_stroke">#E2E8F0</color>
+    <color name="oma_text_primary">#1A202C</color>
+    <color name="oma_text_secondary">#64748B</color>
+    <color name="oma_cta_bg">#00A3E0</color>
+    <color name="oma_cta_text">#FFFFFF</color>
+</resources>
