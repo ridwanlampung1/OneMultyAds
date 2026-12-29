@@ -4,12 +4,12 @@ plugins {
 
 android {
     namespace = "com.ridwanlampung1.onemultyads.sample"
-    compileSdk = 36
+    compileSdk = 37
 
     defaultConfig {
         applicationId = "com.ridwanlampung1.onemultyads.sample"
         minSdk = 24
-        targetSdk = 36
+        targetSdk = 37
         versionCode = 1
         versionName = "1.0.0"
     }
