@@ -8,15 +8,15 @@ Dengan arsitektur **Multi-Module JitPack**, kamu cukup memilih **1 baris depende
 
 ## Pilihan Varian Dependency (JitPack)
 
-Ganti `<tag>` dengan tag rilis GitHub kamu (contoh: `v2.0.0`):
+Ganti `<tag>` dengan tag rilis GitHub kamu (contoh: `v2.0.1`):
 
 ```kotlin
 // Pilih SATU saja sesuai kebutuhan aplikasi:
-implementation("com.github.ridwanlampung1.OneMultyAds:pangle:v2.0.0")  // AdMob + Pangle
-implementation("com.github.ridwanlampung1.OneMultyAds:inmobi:v2.0.0")  // AdMob + InMobi
-implementation("com.github.ridwanlampung1.OneMultyAds:vungle:v2.0.0")  // AdMob + Liftoff (Vungle)
-implementation("com.github.ridwanlampung1.OneMultyAds:all:v2.0.0")     // AdMob + Pangle + InMobi + Liftoff (Vungle)
-implementation("com.github.ridwanlampung1.OneMultyAds:core:v2.0.0")    // AdMob + UMP saja
+implementation("com.github.ridwanlampung1.OneMultyAds:pangle:v2.0.1")  // AdMob + Pangle
+implementation("com.github.ridwanlampung1.OneMultyAds:inmobi:v2.0.1")  // AdMob + InMobi
+implementation("com.github.ridwanlampung1.OneMultyAds:vungle:v2.0.1")  // AdMob + Liftoff (Vungle)
+implementation("com.github.ridwanlampung1.OneMultyAds:all:v2.0.1")     // AdMob + Pangle + InMobi + Liftoff (Vungle)
+implementation("com.github.ridwanlampung1.OneMultyAds:core:v2.0.1")    // AdMob + UMP saja
 ```
 
 | Varian | Isi SDK Transitif | Butuh Repo Pangle? |
@@ -93,7 +93,7 @@ Kamu **tidak perlu** menambahkan dependency AdMob, Pangle, InMobi, Vungle, UMP, 
 ```kotlin
 dependencies {
     // Pilih salah satu: pangle / inmobi / vungle / all / core
-    implementation("com.github.ridwanlampung1.OneMultyAds:vungle:v2.0.0")
+    implementation("com.github.ridwanlampung1.OneMultyAds:vungle:v2.0.1")
 }
 ```
 
@@ -101,7 +101,7 @@ dependencies {
 ```groovy
 dependencies {
     // Pilih salah satu: pangle / inmobi / vungle / all / core
-    implementation 'com.github.ridwanlampung1.OneMultyAds:vungle:v2.0.0'
+    implementation 'com.github.ridwanlampung1.OneMultyAds:vungle:v2.0.1'
 }
 ```
 
@@ -316,9 +316,9 @@ Tidak perlu menambahkan aturan ProGuard/R8 tambahan di aplikasi host. Setiap mod
 
 ## Verifikasi Release di JitPack
 
-Setelah push tag (misal `v2.0.0`), cek status build di:
+Setelah push tag (misal `v2.0.1`), cek status build di:
 
-https://jitpack.io/#ridwanlampung1/OneMultyAds/v2.0.0
+https://jitpack.io/#ridwanlampung1/OneMultyAds/v2.0.1
 
 ---
 
