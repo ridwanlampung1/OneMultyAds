@@ -1,22 +1,48 @@
 # OneMultyAds
 
-SDK iklan Android siap pakai (AdMob Next-Gen + Pangle + Mediation Bidding/Waterfall + UMP GDPR) dalam satu dependency JitPack.
+SDK iklan Android modular (AdMob Next-Gen + UMP GDPR + optional plugin adapter **Pangle** / **InMobi** / **Liftoff (Vungle)** / **All**) via JitPack.
 
-Dengan **OneMultyAds**, setiap membuat aplikasi baru kamu tidak perlu lagi menyalin folder `iklan` atau menambahkan dependency AdMob, Pangle, UMP, Mediation, dan aturan ProGuard/R8 satu per satu.
+Dengan arsitektur **Multi-Module JitPack**, kamu cukup memilih **1 baris dependency** sesuai jaringan iklan yang dibutuhkan aplikasi sehingga ukuran APK tetap ramping.
+
+---
+
+## Pilihan Varian Dependency (JitPack)
+
+Ganti `<tag>` dengan tag rilis GitHub kamu (contoh: `v2.0.0`):
+
+```kotlin
+// Pilih SATU saja sesuai kebutuhan aplikasi:
+implementation("com.github.ridwanlampung1.OneMultyAds:pangle:v2.0.0")  // AdMob + Pangle
+implementation("com.github.ridwanlampung1.OneMultyAds:inmobi:v2.0.0")  // AdMob + InMobi
+implementation("com.github.ridwanlampung1.OneMultyAds:vungle:v2.0.0")  // AdMob + Liftoff (Vungle)
+implementation("com.github.ridwanlampung1.OneMultyAds:all:v2.0.0")     // AdMob + Pangle + InMobi + Liftoff (Vungle)
+implementation("com.github.ridwanlampung1.OneMultyAds:core:v2.0.0")    // AdMob + UMP saja
+```
+
+| Varian | Isi SDK Transitif | Butuh Repo Pangle? |
+|---|---|---|
+| `core` | AdMob Next-Gen (`ads-mobile-sdk`), UMP, Ads Identifier | Tidak |
+| `pangle` | `core` + Pangle SDK + Pangle Mediation | **Ya** |
+| `inmobi` | `core` + InMobi SDK (`inmobi-ads-kotlin`) + InMobi Mediation | Tidak |
+| `vungle` | `core` + Liftoff Monetize SDK (`vungle-ads`) + Vungle Mediation | Tidak |
+| `all` | `core` + `pangle` + `inmobi` + `vungle` | **Ya** |
+
+---
 
 ## Fitur Utama
 
-- **All-in-One Transitive SDK**: Sudah menyertakan Google Mobile Ads Next-Gen SDK (`ads-mobile-sdk`), Google UMP (`user-messaging-platform`), Google Ads Identifier (`play-services-ads-identifier`), Pangle SDK (`pag-sdk`), dan Pangle Mediation (`com.google.ads.mediation:pangle` tanpa konflik legacy `play-services-ads`).
-- **Auto Fallback (Main -> Backup)**: Mendukung pergantian otomatis dari jaringan utama ke jaringan backup (`ADMOB` -> `PANGLE`, `PANGLE` -> `ADMOB`, single network, atau `NONE`/`OFF`).
-- **GDPR / UMP Consent Helper**: `GdprHelper` siap pakai untuk `gatherConsent()`, `showPrivacyOptionsForm()`, dan `resetConsent()`.
-- **Deduplicated Safe Initializer**: `AdInitializer` mencegah inisialisasi ganda dengan safety timeout.
+- **Modular & Ramping**: Hanya mengunduh SDK jaringan iklan yang dipilih.
+- **Auto-Discovery Adapter**: `AdNetworkRegistry` mendeteksi otomatis apakah modul `:pangle` / `:inmobi` / `:vungle` terpasang di classpath tanpa kode registrasi manual.
+- **Auto Fallback (Main -> Backup)**: Mendukung pergantian otomatis antar jaringan (`ADMOB`, `PANGLE`, `INMOBI`, `VUNGLE` / alias `LIFTOFF`, atau `NONE`/`OFF`). Jika Remote Config meminta jaringan yang modulnya tidak terpasang, SDK tidak crash dan langsung fallback dengan aman.
+- **GDPR / UMP Consent Helper**: `GdprHelper` siap pakai untuk `gatherConsent()`, `showPrivacyOptionsForm()`, dan `resetConsent()` (status consent juga diteruskan ke InMobi dan Liftoff/Vungle).
+- **Deduplicated Safe Initializer**: `AdInitializer` mencegah inisialisasi ganda dengan safety timeout dan pre-init paralel untuk mediation.
 - **Format Iklan Lengkap**:
-  - `BannerAdHelper` (Adaptive Banner AdMob + Banner Pangle)
+  - `BannerAdHelper` (Adaptive Banner AdMob + Banner Pangle / InMobi / Vungle)
   - `InterstitialAdHelper` (Shared cache, expiry otomatis, cooldown retry, `showOrLoadAndShow()`)
   - `NativeAdHelper` (Support layout bawaan `Small` & `Medium` atau layout custom)
   - `NativeAdSlotPool` (Native Ad di `RecyclerView` dengan viewport lookahead)
 - **Layout Native Bawaan**: `oma_layout_native_small` & `oma_layout_native_medium` dengan dukungan Light & Dark Mode.
-- **Consumer ProGuard / R8 Rules**: Semua aturan `-keep` sudah dibundel di dalam library dan otomatis digabung ke aplikasi host.
+- **Consumer ProGuard / R8 Rules**: Setiap modul membundel aturan `-keep` masing-masing dan digabung otomatis ke aplikasi host.
 
 ---
 
@@ -31,8 +57,6 @@ Dengan **OneMultyAds**, setiap membuat aplikasi baru kamu tidak perlu lagi menya
 
 ### 1. Tambahkan Repository
 
-> **Penting:** Repository `artifact.bytedance.com/repository/pangle` tetap wajib ada di `settings.gradle` aplikasi agar Gradle bisa mengunduh artifact Pangle SDK yang dibawa secara transitif oleh OneMultyAds.
-
 **Kotlin DSL (`settings.gradle.kts`):**
 ```kotlin
 dependencyResolutionManagement {
@@ -41,6 +65,7 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven { url = uri("https://jitpack.io") }
+        // Wajib HANYA jika memakai varian :pangle atau :all
         maven { url = uri("https://artifact.bytedance.com/repository/pangle") }
     }
 }
@@ -54,6 +79,7 @@ dependencyResolutionManagement {
         google()
         mavenCentral()
         maven { url 'https://jitpack.io' }
+        // Wajib HANYA jika memakai varian :pangle atau :all
         maven { url 'https://artifact.bytedance.com/repository/pangle' }
     }
 }
@@ -61,19 +87,21 @@ dependencyResolutionManagement {
 
 ### 2. Tambahkan Dependency di `app/build.gradle`
 
-Kamu **tidak perlu** menambahkan dependency AdMob, Pangle, UMP, atau Mediation secara manual lagi!
+Kamu **tidak perlu** menambahkan dependency AdMob, Pangle, InMobi, Vungle, UMP, atau Mediation secara manual lagi!
 
 **Kotlin DSL (`app/build.gradle.kts`):**
 ```kotlin
 dependencies {
-    implementation("com.github.ridwanlampung1:OneMultyAds:Anggur")
+    // Pilih salah satu: pangle / inmobi / vungle / all / core
+    implementation("com.github.ridwanlampung1.OneMultyAds:vungle:v2.0.0")
 }
 ```
 
 **Groovy (`app/build.gradle`):**
 ```groovy
 dependencies {
-    implementation 'com.github.ridwanlampung1:OneMultyAds:Anggur'
+    // Pilih salah satu: pangle / inmobi / vungle / all / core
+    implementation 'com.github.ridwanlampung1.OneMultyAds:vungle:v2.0.0'
 }
 ```
 
@@ -101,18 +129,31 @@ Panggil `AdsConfig.configure(...)` di `Application` atau `Activity` awal sebelum
 import com.ridwanlampung1.onemultyads.AdsConfig
 
 AdsConfig.configure(
-    selectMainAds = "ADMOB",          // "ADMOB", "PANGLE", "NONE", "OFF"
-    selectBackupAds = "PANGLE",       // "ADMOB", "PANGLE", "NONE", "OFF"
+    selectMainAds = "ADMOB",          // "ADMOB", "PANGLE", "INMOBI", "VUNGLE" ("LIFTOFF"), "NONE", "OFF"
+    selectBackupAds = "VUNGLE",       // "ADMOB", "PANGLE", "INMOBI", "VUNGLE" ("LIFTOFF"), "NONE", "OFF"
     admobAppId = "ca-app-pub-3940256099942544~3347511713", // Opsional jika sudah ada di Manifest
     admobBannerId = "ca-app-pub-3940256099942544/9214589741",
     admobInterId = "ca-app-pub-3940256099942544/1033173712",
     admobNativeId = "ca-app-pub-3940256099942544/2247696110",
     admobRewardId = "ca-app-pub-3940256099942544/5224354917",
+    // Isi jika memakai varian :pangle atau :all
     pangleAppId = "8025677",
     pangleBannerId = "980099802",
     pangleInterId = "980088188",
     pangleNativeId = "980088216",
     pangleRewardId = "980088192",
+    // Isi jika memakai varian :inmobi atau :all (Placement ID harus angka Long)
+    inmobiAccountId = "your-inmobi-account-id",
+    inmobiBannerId = "1700000000001",
+    inmobiInterId = "1700000000002",
+    inmobiNativeId = "1700000000003",
+    inmobiRewardId = "1700000000004",
+    // Isi jika memakai varian :vungle atau :all (Liftoff Monetize App ID & Placement Reference IDs)
+    vungleAppId = "your-liftoff-app-id",
+    vungleBannerId = "BANNER_PLACEMENT_ID",
+    vungleInterId = "INTER_PLACEMENT_ID",
+    vungleNativeId = "NATIVE_PLACEMENT_ID",
+    vungleRewardId = "REWARD_PLACEMENT_ID",
     nativeAdStartPosition = 3,
     nativeAdInterval = 15,
     debugMode = false,
@@ -129,7 +170,7 @@ val json = JSONObject("""
       "Ads": [
         {
           "select_main_ads": "ADMOB",
-          "select_backup_ads": "PANGLE",
+          "select_backup_ads": "VUNGLE",
           "admob_app_id": "ca-app-pub-xxx~yyy",
           "main_ads_banner": "ca-app-pub-xxx/111",
           "main_ads_intertitial": "ca-app-pub-xxx/222",
@@ -140,6 +181,16 @@ val json = JSONObject("""
           "pangle_ads_intertitial": "980088188",
           "pangle_ads_native": "980088216",
           "pangle_ads_reward": "980088192",
+          "inmobi_account_id": "your-inmobi-account-id",
+          "inmobi_ads_banner": "1700000000001",
+          "inmobi_ads_intertitial": "1700000000002",
+          "inmobi_ads_native": "1700000000003",
+          "inmobi_ads_reward": "1700000000004",
+          "vungle_app_id": "your-liftoff-app-id",
+          "vungle_ads_banner": "BANNER_PLACEMENT_ID",
+          "vungle_ads_intertitial": "INTER_PLACEMENT_ID",
+          "vungle_ads_native": "NATIVE_PLACEMENT_ID",
+          "vungle_ads_reward": "REWARD_PLACEMENT_ID",
           "native_ad_start_position": 3,
           "native_ad_interval": 15
         }
@@ -150,11 +201,17 @@ val json = JSONObject("""
 AdsConfig.updateFromAdsJson(json)
 ```
 
-*(Alias key `main_ads_inter`, `pangle_ads_inter`, dan `native_ad_start_index` juga didukung otomatis.)*
+Alias key yang didukung otomatis:
+- AdMob: `main_ads_inter`, `native_ad_start_index`
+- Pangle: `pangle_ads_inter`
+- InMobi: `inmobi_ads_account_id`, `inmobi_app_id`, `inmobi_banner`, `inmobi_ads_inter`, `inmobi_inter`, `inmobi_native`, `inmobi_reward`
+- Liftoff (Vungle): nilai network `"LIFTOFF"` / `"LIFTOFF_VUNGLE"` / `"LIFTOFF_MONETIZE"` otomatis dinormalisasi ke `"VUNGLE"`, serta alias key `vungle_ads_app_id`, `liftoff_app_id`, `liftoff_ads_app_id`, `vungle_banner`, `liftoff_ads_banner`, `liftoff_banner`, `vungle_ads_inter`, `vungle_inter`, `liftoff_ads_intertitial`, `liftoff_ads_inter`, `liftoff_inter`, `vungle_native`, `liftoff_ads_native`, `liftoff_native`, `vungle_reward`, `liftoff_ads_reward`, `liftoff_reward`
 
 ---
 
 ## Cara Penggunaan
+
+API di aplikasi host **tidak berubah**:
 
 ### 1. GDPR Consent (`GdprHelper`)
 
@@ -168,7 +225,6 @@ gdpr.gatherConsent(this) { error ->
     }
 }
 
-// Tampilkan tombol Privacy Options di halaman Settings jika diperlukan:
 if (gdpr.isPrivacyOptionsRequired) {
     gdpr.showPrivacyOptionsForm(this) { }
 }
@@ -182,15 +238,16 @@ import com.ridwanlampung1.onemultyads.AdInitializer
 AdInitializer.initSelectedAds(this) {
     // Jaringan utama & backup siap digunakan
 }
+
+// Opsional: cek apakah modul adapter terpasang di build ini
+val hasPangle = AdInitializer.isNetworkInstalled("PANGLE")
+val hasInmobi = AdInitializer.isNetworkInstalled("INMOBI")
+val hasVungle = AdInitializer.isNetworkInstalled("VUNGLE")
 ```
 
 ### 3. Banner Ad (`BannerAdHelper`)
 
 ```kotlin
-import com.ridwanlampung1.onemultyads.BannerAdCallback
-import com.ridwanlampung1.onemultyads.BannerAdHelper
-import com.google.android.libraries.ads.mobile.sdk.common.LoadAdError
-
 val bannerHelper = BannerAdHelper(this, this)
 bannerHelper.loadBanner(
     container = findViewById(R.id.bannerContainer),
@@ -205,33 +262,21 @@ bannerHelper.loadBanner(
 )
 ```
 
-*(Lifecycle observer otomatis membersihkan iklan saat Activity dihancurkan.)*
-
 ### 4. Interstitial Ad (`InterstitialAdHelper`)
 
 ```kotlin
-import com.ridwanlampung1.onemultyads.InterstitialAdCallback
-import com.ridwanlampung1.onemultyads.InterstitialAdHelper
-
 val interHelper = InterstitialAdHelper(this, this)
 
-// Opsi A: Preload lalu tampilkan
 interHelper.loadSelectedAd(object : InterstitialAdCallback {
-    override fun onAdLoaded() {
-        // siap ditampilkan
-    }
+    override fun onAdLoaded() {}
 })
 
-// Saat ingin menampilkan:
 if (interHelper.isAdReady) {
     interHelper.showAd(object : InterstitialAdCallback {
-        override fun onAdDismissed() {
-            // Lanjutkan aksi / pindah halaman
-        }
+        override fun onAdDismissed() {}
     })
 }
 
-// Opsi B: Tampilkan jika siap, atau load lalu tampilkan dengan batas timeout
 interHelper.showOrLoadAndShow(timeoutMs = 5000L, preloadNext = true) {
     // Dijamin dipanggil tepat satu kali di UI thread
 }
@@ -239,84 +284,41 @@ interHelper.showOrLoadAndShow(timeoutMs = 5000L, preloadNext = true) {
 
 ### 5. Native Ad (`NativeAdHelper`)
 
-**Menggunakan layout bawaan (Small atau Medium):**
 ```kotlin
-import com.ridwanlampung1.onemultyads.NativeAdCallback
-import com.ridwanlampung1.onemultyads.NativeAdHelper
-import com.google.android.libraries.ads.mobile.sdk.nativead.NativeAd
-
 val nativeHelper = NativeAdHelper(this, this)
 nativeHelper.loadAd(callback = object : NativeAdCallback {
     override fun onAdLoaded(nativeAd: NativeAd?) {
-        // Pilih salah satu:
         nativeHelper.showInSmallLayout(nativeAd, findViewById(R.id.nativeContainer))
-        // atau:
-        // nativeHelper.showInMediumLayout(nativeAd, findViewById(R.id.nativeContainer))
+        // atau nativeHelper.showInMediumLayout(nativeAd, findViewById(R.id.nativeContainer))
     }
 })
-```
-
-**Menggunakan layout custom:**
-```kotlin
-nativeHelper.populateNativeAdView(
-    nativeAd = nativeAd,
-    adView = customNativeAdView,
-    headlineView = tvHeadline,
-    bodyView = tvBody,
-    callToActionView = btnCta,
-    iconView = ivIcon,
-    mediaView = customMediaView, // null jika tidak pakai MediaView
-)
 ```
 
 ### 6. Native Ad di RecyclerView (`NativeAdSlotPool`)
 
 ```kotlin
-import com.ridwanlampung1.onemultyads.FeedItemWithAds
-import com.ridwanlampung1.onemultyads.NativeAdSlotPool
-import com.ridwanlampung1.onemultyads.computeContentIndexForDisplayPosition
-import com.ridwanlampung1.onemultyads.mergeContentWithLoadedAds
-
 val adSlotPool = NativeAdSlotPool(
     context = activity,
     lookaheadContentCount = 2,
     onAdsChanged = { rebuildDisplayItems() },
 )
-
-// Gabungkan data konten dengan slot iklan yang sudah berhasil dimuat:
-val displayItems: List<FeedItemWithAds<MyItem>> = mergeContentWithLoadedAds(
-    items = contentList,
-    loadedSlotIndices = adSlotPool.getLoadedSlotIndices(),
-    adsEnabled = true,
-    startPosition = AdsConfig.NATIVE_AD_START_POSITION,
-    interval = AdsConfig.NATIVE_AD_INTERVAL,
-)
-
-// Saat onBindViewHolder konten:
-val contentIndex = computeContentIndexForDisplayPosition(displayItems, position)
-if (contentIndex >= 0) {
-    adSlotPool.onContentBound(contentIndex, contentList.size)
-}
-
-// Jangan lupa panggil saat Activity/Fragment dihancurkan:
-adSlotPool.destroyAll()
 ```
 
-Lihat contoh implementasi lengkap di [`app/src/main/java/com/ridwanlampung1/onemultyads/sample/MainActivity.kt`](app/src/main/java/com/ridwanlampung1/onemultyads/sample/MainActivity.kt) dan [`NativeFeedTestActivity.kt`](app/src/main/java/com/ridwanlampung1/onemultyads/sample/NativeFeedTestActivity.kt).
+Lihat contoh lengkap di [`app/src/main/java/com/ridwanlampung1/onemultyads/sample/MainActivity.kt`](app/src/main/java/com/ridwanlampung1/onemultyads/sample/MainActivity.kt) dan [`NativeFeedTestActivity.kt`](app/src/main/java/com/ridwanlampung1/onemultyads/sample/NativeFeedTestActivity.kt).
 
 ---
 
 ## ProGuard / R8
 
-Tidak perlu menambahkan aturan ProGuard/R8 tambahan di aplikasi host. Semua aturan yang dibutuhkan untuk OneMultyAds, AdMob Next-Gen, Gson adapters, Mediation, UMP, Pangle, dan Glide sudah dibundel di `onemultyads/consumer-rules.pro`.
+Tidak perlu menambahkan aturan ProGuard/R8 tambahan di aplikasi host. Setiap modul (`core`, `pangle`, `inmobi`, `vungle`) membundel aturan masing-masing lewat `consumer-rules.pro`.
 
 ---
 
 ## Verifikasi Release di JitPack
 
-Setelah push tag `Anggur`, cek status build di:
+Setelah push tag (misal `v2.0.0`), cek status build di:
 
-https://jitpack.io/#ridwanlampung1/OneMultyAds/Anggur
+https://jitpack.io/#ridwanlampung1/OneMultyAds/v2.0.0
 
 ---
 
@@ -324,8 +326,12 @@ https://jitpack.io/#ridwanlampung1/OneMultyAds/Anggur
 
 ```
 OneMultyAds/
-├── onemultyads/   # Modul Android Library yang dipublish ke JitPack
-├── app/           # Aplikasi sample tester (hanya bergantung ke :onemultyads)
+├── core/          # Inti SDK + AdMob Next-Gen + UMP GDPR + SPI Registry
+├── pangle/        # Adapter Pangle SDK + Pangle Mediation
+├── inmobi/        # Adapter InMobi SDK + InMobi Mediation
+├── vungle/        # Adapter Liftoff Monetize (Vungle) SDK + Vungle Mediation
+├── all/           # Umbrella module (core + pangle + inmobi + vungle)
+├── app/           # Aplikasi sample tester (memakai :all)
 ├── jitpack.yml    # Konfigurasi build OpenJDK 17 untuk JitPack
 └── README.md
 ```

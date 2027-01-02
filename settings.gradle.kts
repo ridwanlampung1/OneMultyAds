@@ -26,4 +26,8 @@ dependencyResolutionManagement {
 
 rootProject.name = "OneMultyAds"
 include(":app")
-include(":onemultyads")
+include(":core")
+include(":pangle")
+include(":inmobi")
+include(":vungle")
+include(":all")

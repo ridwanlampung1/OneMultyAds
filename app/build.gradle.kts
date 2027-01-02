@@ -34,8 +34,8 @@ android {
 }
 
 dependencies {
-    // Only OneMultyAds + basic UI — AdMob, Pangle, UMP, Mediation come transitively!
-    implementation(project(":onemultyads"))
+    // Choose one variant: :all, :pangle, :inmobi, or :core
+    implementation(project(":all"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
